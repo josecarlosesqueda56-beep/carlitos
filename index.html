@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>La rifa de las 12 cajas</title>
+<meta name="claude:search" content="Rifa interactiva en español para 12 personas con tres tarjetas de regalo de Amazon. Cada persona pasa por turnos, escoge una caja de cartón con cara en un estante azul y la golpea para abrirla: sale una tarjeta o una sorpresa graciosa. Sorteo, juego de fiesta, cajas misteriosas, gift card raffle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{--blue:#1660e0;--deep:#0d3fa3;--ink:#0a2050;--card:#e2a45f;--pink:#ff4d8d;--white:#fff;--show:"Bowlby One","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--blue);color:var(--white);color-scheme:light;font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol{margin:0}h1,h2,h3{font-family:var(--show);font-weight:400;line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+button{font:700 16px/1.2 Rubik,system-ui,sans-serif;min-height:48px;padding:10px 22px;border:0;border-radius:12px;background:var(--white);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 3px #fff}
+button.quiet{background:none;color:inherit;border:2px solid currentColor}
+[hidden]{display:none!important}
+header .in{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between;padding-block:28px}
+header .say{flex:1 1 340px}h1{font-size:clamp(32px,5vw,52px)}header p{max-width:46ch;margin-top:10px;font-size:17px}
+#prizes{flex:0 1 480px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;padding:0}
+#prizes li{aspect-ratio:1.45;border-radius:12px;border:3px dashed #a9c8ff;display:grid;place-items:center;text-align:center;padding:8px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+#prizes li.won{background:var(--white);color:var(--ink);border:0;transform:rotate(-3deg)}#prizes li.won:nth-child(2){transform:rotate(2deg)}
+#prizes small{display:block;font-weight:500;font-size:13px}
+#turn{background:var(--pink);color:var(--ink)}
+#turn .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
+#turn h2{font-size:clamp(23px,3.4vw,36px)}#turn .say{flex:1 1 280px}#turn p{font-weight:500}
+.room .acts{justify-content:center}.acts{display:flex;flex-wrap:wrap;gap:10px}
+#stage{background:var(--deep);padding-block:26px 34px}
+#shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:20px}
+.slot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center}
+.slot svg{width:min(100%,190px);display:block;margin-bottom:-3px;transform-origin:50% 100%}
+.slot span{align-self:stretch;background:#b8713a;color:#fff;border-top:5px solid #d08a4e;min-height:40px;padding:6px 4px;font-weight:700;font-size:15px;line-height:1.2;display:grid;place-items:center;overflow-wrap:anywhere;background:#7d4218}
+.slot:focus-visible{outline:4px solid #fff;outline-offset:-4px}
+.slot[disabled]{cursor:default}.slot.win span{background:#fff;color:var(--ink);border-color:var(--pink)}
+.play .slot:not([disabled]):hover svg{animation:wig .4s}
+@keyframes wig{25%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.04)}75%{transform:rotate(-3deg)}}
+#people{background:var(--card);color:var(--ink);padding-block:36px 44px}
+#people h2{font-size:clamp(24px,3vw,34px)}#people p{max-width:62ch;margin:6px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;list-style:none}
+.grid input,.amount input{width:100%;font:500 16px Rubik,sans-serif;height:48px;padding:0 14px;border:0;border-radius:10px;background:#fff;color:var(--ink)}
+input::placeholder{color:#5a6784}
+.amount{display:block;max-width:320px;margin-top:20px;font-weight:700}.amount input{margin-top:6px}
+#order li{padding:11px 14px;border-radius:10px;background:#f3cfa2;font-weight:700;overflow-wrap:anywhere}
+#order li small{display:block;font-weight:500;font-size:14px}#order li.now{background:var(--pink)}#order li.win{background:#fff}
+footer{padding-block:22px 30px}footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}footer p{max-width:66ch}
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--blue);color:#fff;overflow:auto}
+dialog.win{background:var(--pink);color:var(--ink)}
+.room{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 16px;text-align:center}
+.room h2{font-size:clamp(28px,5vw,50px);max-width:20ch}.room p{font-size:18px;max-width:44ch;min-height:27px}
+#big{all:unset;cursor:pointer;width:min(88vw,50vh,460px);touch-action:manipulation}#big:focus-visible{outline:4px solid #fff;border-radius:16px}#big svg{display:block;width:100%;overflow:visible}
+#big.hit svg{animation:hit .32s}#big.shake svg{animation:shk .7s}
+@keyframes hit{20%{transform:scale(1.1,.84) translateY(6%)}60%{transform:scale(.95,1.07) rotate(3deg)}}
+@keyframes shk{15%,45%,75%{transform:translateX(-6%) rotate(-8deg)}30%,60%,90%{transform:translateX(6%) rotate(8deg)}}
+.gift{transition:transform .8s cubic-bezier(.2,1.7,.4,1)}
+#list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-block:14px}
+#list li{background:#fff;color:var(--ink);border-radius:16px;padding:18px;width:min(260px,84vw);font:400 24px/1.15 var(--show);overflow-wrap:anywhere}#list svg{width:100%;display:block;margin-bottom:8px}
+.bit{position:fixed;width:12px;height:18px;top:0;left:0;pointer-events:none}
+@media(max-width:900px){#shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#stage .in{padding-inline:8px}#list{gap:10px}#list li{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 14px;width:min(320px,88vw)}#list svg{width:110px;flex:none;margin:0}header .in{padding-block:20px;gap:16px}#prizes li{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="in"><div class="say"><h1>La rifa de las 12 cajas</h1><p>Tres cajas esconden una tarjeta de regalo de Amazon. Las otras nueve esconden… otra cosa.</p></div><ol id="prizes" aria-label="Tarjetas de regalo"></ol></div></header>
+<section id="turn"><div class="in"><div class="say" aria-live="polite"><h2 id="who"></h2><p id="hint"></p></div><div class="acts"><button id="go">Sortear turnos y empezar</button><button id="finish" hidden>Ver ganadores</button></div></div></section>
+<main><section id="stage" aria-label="Estante de cajas"><div class="in" id="shelf"></div></section>
+<section id="people"><div class="in"><div id="edit"><h2>¿Quiénes juegan?</h2><p>Escribe los 12 nombres, o pega la lista completa en la primera casilla.</p><div class="grid" id="names"></div><label class="amount">Valor de cada tarjeta (opcional)<input id="amount" maxlength="14" autocomplete="off" placeholder="Por ejemplo, $25"></label></div>
+<div id="turns" hidden><h2>Orden de turnos</h2><p>Salió al azar. Pasar antes o después no cambia nada: todos tienen la misma probabilidad de ganar.</p><ol class="grid" id="order"></ol></div></div></section></main>
+<footer><div class="in"><p>Los premios se reparten al azar entre las cajas al empezar y ya no se mueven. Rifa entre amigos, sin relación con Amazon.</p><div class="acts"><button class="quiet" id="mute" aria-pressed="false">Silenciar</button><button class="quiet" id="reset" hidden>Empezar de nuevo</button></div></div></footer>
+<dialog id="open" aria-labelledby="ot"><div class="room"><h2 id="ot"></h2><button id="big" aria-label="Golpear la caja"></button><p id="om" aria-live="polite"></p><div class="acts"><button id="shake">Agitar la caja</button><button id="back" class="quiet">Escoger otra</button><button id="next" hidden></button></div></div></dialog>
+<dialog id="end" class="win" aria-labelledby="et"><div class="room"><h2 id="et">¡Tenemos tres ganadores!</h2><ol id="list"></ol><p id="em"></p><div class="acts"><button id="copy">Copiar resultado</button><button id="close" class="quiet">Volver al estante</button></div></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),N=12,W=3,KEY='rifa12-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>{const a=new Uint32Array(1),m=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=m);return a[0]%n};
+const mix=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const eye=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+1}" cy="${y+1}" r="${r*.55}" fill="#0a2050"/>`;
+const ln=(d,w=3,c='#0a2050')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+// Sorpresas: dibujo centrado en 0,0 (unos 80 de lado), nombre y frase
+const junk=[
+['un patito de hule','Flota mejor que tu suerte de hoy.',`<path d="M-34 8Q-30 34 2 34Q36 34 36 2Q24 12 10 6Q14-4 10-14A18 18 0 1 0-20 2Q-30-2-34 8Z" fill="#ffd83d"/><path d="M-26-14L-40-8L-25-4Z" fill="#ff7a2f"/>${eye(-13,-16,4)}${ln('M4 16Q14 24 24 14',3,'#d9a800')}`],
+['un calcetín sin pareja','El otro sigue perdido en la lavadora.',`<path d="M-12-38H16V6Q16 14 8 20L-14 36Q-28 40-32 28Q-34 18-22 12L-12 4Z" fill="#fff"/><path d="M-12-38H16V-26H-12ZM-12-14H16V-4H-12Z" fill="#ff4d8d"/><path d="M-32 28Q-34 18-24 13L-13 35Q-28 40-32 28Z" fill="#ff4d8d"/>`],
+['una papa','No es premio, pero te quiere.',`<path d="M-30 4Q-34-28-2-34Q32-34 32 0Q32 34 0 36Q-28 34-30 4Z" fill="#c98d4a"/>${eye(-10,-6)}${eye(12,-6)}${ln('M-8 10Q2 20 12 10')}<g fill="#8f5c26"><circle cx="-18" cy="16" r="2"/><circle cx="20" cy="-20" r="2"/><circle cx="4" cy="-24" r="2"/><circle cx="22" cy="16" r="2"/></g>`],
+['un cactus','Abrázalo bajo tu propio riesgo.',`${ln('M0 16V-26M0 2H-20V-12M0-6H20V-18',15,'#2fa866')}${ln('M0-22V8',2,'#bff0cf')}<circle cy="-36" r="6" fill="#ff4d8d"/><path d="M-20 12H20L14 38H-14Z" fill="#fff"/>`],
+['un rollo de papel','Hoy no ganaste, pero algún día lo agradecerás.',`<path d="M-26-22V24Q0 38 26 24V-22Z" fill="#fff"/><ellipse cy="-22" rx="26" ry="12" fill="#e4ecfb"/><ellipse cy="-22" rx="9" ry="4" fill="#a4713f"/><path d="M26-18H38V34L32 30L26 34Z" fill="#dbe5f8"/>`],
+['un huevo frito','Recién hecho, por si te dio hambre.',`<path d="M-36 4Q-40-18-20-22Q-6-40 14-28Q38-26 34-2Q42 20 20 26Q4 40-12 28Q-34 28-36 4Z" fill="#fff"/><circle r="15" fill="#ffc02e"/>${ln('M-7-5Q-3-10 3-10',3,'#fff2b8')}`],
+['un fantasma','Se comió tu tarjeta. O eso dice.',`<path d="M-28 34V-6A28 28 0 0 1 28-6V34L18 26L9 34L0 26L-9 34L-18 26Z" fill="#fff"/><circle cx="-10" cy="-8" r="5" fill="#0a2050"/><circle cx="10" cy="-8" r="5" fill="#0a2050"/><ellipse cy="8" rx="5" ry="7" fill="#0a2050"/>`],
+['una cuchara','Para que la derrota pase con helado.',`<ellipse cy="-20" rx="15" ry="20" fill="#e4ecfb"/><ellipse cx="-3" cy="-22" rx="8" ry="12" fill="#fff"/><path d="M-4-2H4L6 38H-6Z" fill="#c5d3ee"/>`],
+['un hueso','El perro sí se sacó la rifa.',`<g transform="rotate(-35)" fill="#fff"><rect x="-26" y="-8" width="52" height="16"/><circle cx="-28" cy="-9" r="11"/><circle cx="-28" cy="9" r="11"/><circle cx="28" cy="-9" r="11"/><circle cx="28" cy="9" r="11"/></g>`]];
+const cardArt=()=>`<g transform="rotate(-6)"><rect x="-41" y="-27" width="82" height="54" rx="6" fill="#fff"/><path d="M-41 5H41V21a6 6 0 0 1-6 6H-35a6 6 0 0 1-6-6Z" fill="#ff4d8d"/><rect x="18" y="-27" width="8" height="54" fill="#1660e0"/>${ln('M22-14Q8-28 9-16Q10-10 22-14Q36-28 35-16Q34-10 22-14',3.5,'#1660e0')}<text x="-35" y="-9" font-size="9.5" font-weight="700" fill="#0a2050" font-family="Rubik,sans-serif">Amazon</text><text x="-35" y="20" font-size="${st.amount?12:8}" font-weight="700" fill="#0a2050" font-family="Rubik,sans-serif">${esc(st.amount||'Para ti')}</text></g>`;
+const mouths=['M50 90Q60 99 70 90','M52 93H68','M50 95Q60 86 70 95','M53 90Q60 104 67 90Z','M50 92Q55 87 60 92T70 92','M54 91Q64 98 70 87'];
+const tapes=['#ff4d8d','#ffffff','#6fd3ff','#ffe25a'],tones=['#e2a45f','#d6924b','#ecb879'];
+// Caja: hits = cinta rota (0–3), opened = tapas abiertas
+const box=(i,o={})=>{const t=tapes[(i*3+(i>>2))%4],c=tones[i%3],h=o.hits||0;
+return `<svg viewBox="${o.big?'-34 -84 188 206':'-12 -12 144 126'}" aria-hidden="true">${o.opened?`<path d="M24 26H96L106 46H14Z" fill="#5b2f0e"/><path d="M24 26H96L90 8H30Z" fill="#b8713a"/>`:''}
+${o.gift?`<g class="gift" style="transform:${o.up?(o.big?'translate(60px,-22px) scale(1.35)':'translate(60px,20px) scale(.72)'):'translate(60px,80px) scale(.6)'}">${o.gift}</g>`:''}
+<rect x="14" y="46" width="92" height="68" fill="${c}"/><path d="M14 104H106V114H14Z" fill="#0002"/>
+${o.opened?`<path d="M14 46L24 26L0 16L-10 36Z" fill="#c98645"/><path d="M106 46L96 26L120 16L130 36Z" fill="#c98645"/>`:`<path d="M24 26H96L106 46H14Z" fill="#f3cfa2"/><path d="M53 26H67L68 46H52Z" fill="${t}"/><path d="M52 46H68V60L64 57L60 60L56 57L52 60Z" fill="${t}"/>${ln('M60 26V46',1,'#0a205066')}${h>0?ln('M50 30L58 36L52 41L62 47L57 56',3):''}${h>1?ln('M70 28L63 35L72 40L65 50M34 46L40 54L35 62',3):''}`}
+${h?ln('M38 70L46 74L38 78M82 70L74 74L82 78')+`<ellipse cx="60" cy="92" rx="6" ry="${3+h*2}" fill="#0a2050"/>`:eye(44,75,i%4==1?8:6.5)+eye(76,75,i%4==2?8:6.5)+(i%5==3?ln('M36 64L49 67M84 64L71 67'):'')+`<path d="${mouths[i%6]}" fill="${i%6==3?'#0a2050':'none'}" stroke="#0a2050" stroke-width="3" stroke-linecap="round"/>`}
+<circle cx="32" cy="88" r="4.5" fill="#ff4d8d88"/><circle cx="88" cy="88" r="4.5" fill="#ff4d8d88"/></svg>`};
+// Estado
+const fresh=()=>({on:false,names:Array(N).fill(''),amount:'',order:[],inside:[],by:Array(N).fill(-1),turn:0,muted:false});
+let st=fresh(),pick=-1,hits=0,busy=false,arm=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const nm=i=>st.names[i].trim()||'Participante '+(i+1);
+const isWin=b=>st.inside[b]<0,gift=b=>isWin(b)?cardArt():junk[st.inside[b]][2];
+const winners=()=>st.order.slice(0,st.turn).filter(p=>isWin(st.by.indexOf(p)));
+// Sonido
+let ac;const tone=(f,t=0,d=.15,type='square',v=.07,to=f)=>{if(st.muted)return;try{ac??=new AudioContext;ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d)}catch{}};
+const thump=()=>tone(170,0,.18,'sine',.5,45),rattle=()=>[0,.1,.2,.32,.45].forEach(t=>tone(300+rnd(500),t,.05,'triangle',.15));
+const yay=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,i>4?.6:.14)),aww=()=>[311,294,277,247].forEach((f,i)=>tone(f,i*.26,i>2?.8:.24,'sawtooth',.05,f*.95));
+const confetti=root=>{if(still)return;for(let i=0;i<90;i++){const b=document.createElement('i');b.className='bit';b.style.background=['#fff','#1660e0','#e2a45f','#ffe25a'][i%4];root.append(b);const x=innerWidth*Math.random();b.animate([{transform:`translate(${x}px,-30px)`},{transform:`translate(${x+(Math.random()-.5)*260}px,${innerHeight+40}px) rotate(${900*Math.random()}deg)`}],{duration:1800+2200*Math.random(),delay:500*Math.random(),easing:'ease-in',fill:'both'}).onfinish=()=>b.remove()}};
+const draw=()=>{
+const w=st.on?winners():[],left=N-st.turn,all=w.length==W;
+document.body.classList.toggle('play',st.on);
+$('prizes').innerHTML=[0,1,2].map(i=>i<w.length?`<li class="won"><span>${esc(nm(w[i]))}<small>${esc(st.amount||'¡Ganó tarjeta!')}</small></span></li>`:`<li><span>Tarjeta ${i+1}<small>Sigue escondida</small></span></li>`).join('');
+$('shelf').innerHTML=st.by.map((p,i)=>`<button class="slot${p>=0&&isWin(i)?' win':''}" data-b="${i}" ${p>=0||!st.on?'disabled':''} aria-label="Caja ${i+1}${p>=0?', abierta por '+esc(nm(p)):''}">${box(i,p>=0?{opened:1,gift:gift(i),up:1}:{})}<span>${p>=0?esc(nm(p)):i+1}</span></button>`).join('');
+$('who').textContent=!st.on?'Doce cajas, doce personas':left?`${nm(st.order[st.turn])}, ¡pasa y escoge!`:'¡Se abrieron todas las cajas!';
+$('hint').textContent=!st.on?'Tres se llevan tarjeta. Sorteen los turnos y que pase el primero.':!left?'Gracias por jugar.':all?`Ya salieron las tres tarjetas. ${left==1?'Queda 1 sorpresa':`Quedan ${left} sorpresas`} por abrir.`:`Quedan ${left} cajas y ${W-w.length==1?'1 tarjeta':W-w.length+' tarjetas'}.`;
+$('go').hidden=st.on;$('finish').hidden=!all;$('edit').hidden=st.on;$('turns').hidden=!st.on;$('reset').hidden=!st.on;
+$('mute').textContent=st.muted?'Activar sonido':'Silenciar';$('mute').setAttribute('aria-pressed',st.muted);
+$('order').innerHTML=st.order.map((p,i)=>{const b=st.by.indexOf(p);return `<li class="${i==st.turn?'now':b>=0&&isWin(b)?'win':''}">${esc(nm(p))}<small>${b<0?i==st.turn?'Le toca ahora':'Turno '+(i+1):isWin(b)?'¡Ganó una tarjeta!':'Le tocó '+junk[st.inside[b]][0]}</small></li>`}).join('')};
+const fill=()=>{$('names').innerHTML=st.names.map((n,i)=>`<input id="name${i}" data-n="${i}" maxlength="24" autocomplete="off" aria-label="Nombre ${i+1}" placeholder="Participante ${i+1}" value="${esc(n)}">`).join('');$('amount').value=st.amount};
+$('names').addEventListener('input',e=>{st.names[e.target.dataset.n]=e.target.value;save()});
+$('names').addEventListener('paste',e=>{const l=e.clipboardData.getData('text').split(/[\n,;]+/).map(s=>s.replace(/^\s*\d+[.)-]\s*/,'').trim()).filter(Boolean);if(l.length<2)return;e.preventDefault();const s=+e.target.dataset.n;l.slice(0,N-s).forEach((n,i)=>st.names[s+i]=n.slice(0,24));fill();save()});
+$('amount').oninput=e=>{st.amount=e.target.value.trim();save()};
+$('go').onclick=()=>{st.order=mix(st.names.keys());st.inside=mix([-1,-1,-1,...junk.keys()]);st.by=Array(N).fill(-1);st.turn=0;st.on=true;save();draw();yay();$('turn').scrollIntoView({behavior:still?'auto':'smooth'})};
+const kick=c=>{const b=$('big');b.classList.remove('hit','shake');void b.offsetWidth;b.classList.add(c)};
+$('shelf').onclick=e=>{const s=e.target.closest('.slot');if(!s||s.disabled||!st.on)return;pick=+s.dataset.b;hits=0;busy=false;
+$('open').className='';$('ot').textContent=`${nm(st.order[st.turn])} y la caja ${pick+1}`;$('om').textContent='Dale tres golpes para abrirla.';$('big').innerHTML=box(pick,{big:1});$('shake').hidden=$('back').hidden=false;$('next').hidden=true;$('open').showModal();$('big').focus()};
+const noises=['Suena a algo. O a nada. Difícil saberlo.','La caja se mareó y no quiere hablar.','Algo se movió. ¿O fuiste tú?','Suena caro. O suena a papa.','La caja dice que no se vale preguntar.'];
+$('shake').onclick=()=>{kick('shake');rattle();$('om').textContent=noises[rnd(noises.length)]};
+$('back').onclick=()=>$('open').close();
+$('big').onclick=()=>{if(busy)return;hits++;thump();kick('hit');$('back').hidden=true;
+if(hits<3){$('big').innerHTML=box(pick,{big:1,hits});$('om').textContent=hits<2?'¡Auch! Otra vez.':'¡Ya casi! Uno más.';return}
+busy=true;$('shake').hidden=true;$('om').textContent='';
+const b=pick,p=st.order[st.turn],win=isWin(b);st.by[b]=p;st.turn++;save(); // se guarda antes de la animación: recargar no cambia el resultado
+$('ot').textContent='Y adentro hay…';for(let i=0;i<10;i++)tone(120,i*.09,.06,'triangle',.2);
+setTimeout(()=>{$('big').innerHTML=box(b,{big:1,opened:1,gift:gift(b)});const g=$('big').querySelector('.gift');void g.getBoundingClientRect();g.style.transform='translate(60px,-22px) scale(1.35)';
+if(win){$('open').className='win';$('ot').textContent=`¡${nm(p)} ganó!`;$('om').textContent=`Una tarjeta de regalo de Amazon${st.amount?' de '+st.amount:''}.`;yay();confetti($('open'))}
+else{const j=junk[st.inside[b]];$('ot').textContent='Suerte para la próxima';$('om').textContent=`${nm(p)}, te tocó ${j[0]}. ${j[1]}`;aww()}
+draw();$('next').textContent=win&&winners().length==W?'Ver ganadores':st.turn<N?`Sigue ${nm(st.order[st.turn])}`:'Ver ganadores';$('next').hidden=false;$('next').focus()},still?300:1000)};
+$('open').addEventListener('cancel',e=>{if(hits)e.preventDefault()});
+const finale=()=>{const w=winners();$('list').innerHTML=w.map(p=>`<li><svg viewBox="-50 -36 100 72" aria-hidden="true">${cardArt()}</svg>${esc(nm(p))}</li>`).join('');$('em').textContent=st.turn<N?'Los demás todavía pueden abrir su caja por el puro chisme.':'A los demás: cuiden bien su premio.';$('copy').textContent='Copiar resultado';$('end').showModal();yay();confetti($('end'))};
+$('next').onclick=()=>{const show=$('next').textContent=='Ver ganadores';$('open').close();if(show)finale();else $('turn').scrollIntoView({behavior:still?'auto':'smooth'})};
+$('finish').onclick=finale;$('close').onclick=()=>$('end').close();
+$('copy').onclick=async()=>{const t='Ganadores de la rifa: '+winners().map(nm).join(', ')+(st.amount?` (tarjeta de Amazon de ${st.amount})`:' (tarjeta de Amazon)');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copiado'}catch{$('em').textContent=t}};
+$('mute').onclick=()=>{st.muted=!st.muted;save();draw()};
+$('reset').onclick=()=>{if(!arm){$('reset').textContent='¿Seguro? Se borra el resultado';arm=setTimeout(()=>{arm=0;$('reset').textContent='Empezar de nuevo'},3500);return}clearTimeout(arm);arm=0;$('reset').textContent='Empezar de nuevo';st={...fresh(),names:st.names,amount:st.amount,muted:st.muted};save();fill();draw();scrollTo(0,0)};
+const start=d=>{let s=d?.names&&d;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.names?.length==N)st={...fresh(),...s};fill();draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
