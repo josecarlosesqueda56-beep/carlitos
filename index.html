@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Rifa de fin de año</title>
-<meta name="claude:search" content="Rifa interactiva en 3D realista para fin de año, en español, para 12 personas con tres tarjetas de regalo de Amazon. Cada quien escoge un regalo de un estante junto a un ventanal con fuegos artificiales; el regalo baja a una mesa de roble con velas, champaña y uvas, y se le jala el listón: explota el confeti, que escribe el nombre de quien gana, o sale una sorpresa graciosa. Sorteo, juego de fiesta, regalos misteriosos, Año Nuevo.">
+<meta name="claude:search" content="Rifa interactiva en 3D realista para fin de año, en español, para 12 personas con tres tarjetas de regalo de Amazon. Cada quien escoge con flechas entre los regalos puestos en una mesa de roble con velas, champaña y uvas, frente a un estante y un ventanal con fuegos artificiales, y se le jala el listón: explota el confeti, que escribe el nombre de quien gana, o sale una sorpresa graciosa. Sorteo, juego de fiesta, regalos misteriosos, Año Nuevo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Schibsted+Grotesk:wght@400;500;700;900&display=swap">
 <style>
@@ -36,6 +36,7 @@ header .say{flex:1 1 300px}h1{font-size:clamp(34px,4.8vw,54px);color:#f8ecd2}hea
 #open p{text-wrap:balance;font-size:18px;max-width:44ch;min-height:27px;margin:0 auto 12px;text-shadow:0 1px 3px #000,0 0 14px #000,0 0 22px #000}
 #open .acts{justify-content:center}#big{all:unset;flex:1;align-self:stretch;cursor:grab;touch-action:none}#big:active{cursor:grabbing}#big:focus-visible{outline:3px solid #fff8;outline-offset:-8px;border-radius:20px}
 #open.end #big,#open.out #big{cursor:default}
+#open .arr{position:absolute;top:50%;width:60px;height:60px;min-height:0;margin-top:-30px;padding:0;border-radius:50%;background:#080506a6;color:#f8ecd2;border:2px solid #f0c56e;display:grid;place-items:center;transition:transform .2s,background .2s;touch-action:manipulation}.arr svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#prev{left:clamp(10px,3vw,44px)}#nxt{right:clamp(10px,3vw,44px)}.arr:active{transform:scale(.9)}@media(hover:hover){#open .arr:hover{background:var(--gold);color:var(--ink);transform:scale(1.08)}}
 #people{background:var(--wine);padding-block:36px 44px}
 #people h2{font-size:clamp(26px,3vw,36px);color:var(--gold)}#people p{max-width:62ch;margin:6px 0 20px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;list-style:none}
@@ -57,7 +58,7 @@ footer{padding-block:22px 30px}footer .in{display:flex;flex-wrap:wrap;gap:12px 2
 <div id="turn"><div class="in"><div class="say" aria-live="polite"><h2 id="who"></h2><p id="hint"></p></div><div class="acts"><button id="go">Sortear turnos y empezar</button><button id="finish" hidden>Ver ganadores</button></div></div></div></div>
 <div id="slots"></div>
 <p id="fail">Preparando la fiesta…</p>
-<div id="open" role="group" aria-labelledby="ot" hidden><h2 id="ot"></h2><button id="big" aria-label="Jalar el listón"></button><div><p id="om" aria-live="polite"></p><div class="acts"><button id="shake">Agitar el regalo</button><button id="back" class="quiet">Escoger otro</button><button id="next"></button><button id="copy">Copiar resultado</button><button id="close" class="quiet">Volver al estante</button></div></div></div></section>
+<div id="open" role="group" aria-labelledby="ot" hidden><h2 id="ot"></h2><button id="big" aria-label="Jalar el listón"></button><button id="prev" class="arr" aria-label="Regalo anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nxt" class="arr" aria-label="Regalo siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div><p id="om" aria-live="polite"></p><div class="acts"><button id="shake">Agitar el regalo</button><button id="back" class="quiet">Ver el estante</button><button id="next"></button><button id="copy">Copiar resultado</button><button id="close" class="quiet">Volver al estante</button></div></div></div></section>
 <section id="people"><div class="in"><div id="edit"><h2>¿Quiénes juegan?</h2><p>Escribe los 12 nombres, o pega la lista completa en la primera casilla.</p><div class="grid" id="names"></div><label class="amount">Valor de cada tarjeta (opcional)<input id="amount" maxlength="14" autocomplete="off" placeholder="Por ejemplo, $25"></label></div>
 <div id="turns" hidden><h2>Orden de turnos</h2><p>Salió al azar. Pasar antes o después no cambia nada: todos tienen la misma probabilidad de ganar.</p><ol class="grid" id="order"></ol></div></div></section>
 <footer><div class="in"><p>Los premios se reparten al azar entre los regalos al empezar y ya no se mueven. Rifa entre amigos, sin relación con Amazon.</p><div class="acts"><button class="quiet" id="mute" aria-pressed="false">Silenciar</button><button class="quiet" id="reset" hidden>Envolver todo de nuevo</button></div></div></footer>
@@ -89,7 +90,7 @@ const yay=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,i>4?.6:.14
 // ---------- Escena 3D
 function world(){
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),r=new T.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
-r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.12;r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFSoftShadowMap;
 const sc=new T.Scene,cam=new T.PerspectiveCamera(30,1,.5,90);sc.background=new T.Color('#060408');
 // Reflejos: cuarto oscuro, flamas pequeñas y muy brillantes, ventana azul
 {const e=new T.Scene;e.add(new T.Mesh(new T.BoxGeometry(24,14,24),new T.MeshBasicMaterial({color:'#15100f',side:T.BackSide})));
@@ -112,10 +113,10 @@ const dof=pass({t:null,dep:main.depthTexture,foc:20,ap:.5,asp:1},coc+'uniform sa
 const comp=pass({t:null,b:mip[0].texture,sf:soft.texture,dep:main.depthTexture,foc:20,ap:.5,asp:1,age:9,fl:0,time:0,on:1,ce:FX.c},coc+'uniform sampler2D t,b,sf;uniform float asp,age,fl,time,on;uniform vec2 ce;void main(){vec2 p=u,d=(u-ce)*vec2(asp,1.);float L=length(d)+1e-4,w=L-age*1.5,q=exp(-w*w*70.)*exp(-age*3.2);p-=d/L/vec2(asp,1.)*q*.05;vec2 v=u-.5,ca=v*(dot(v,v)*.006+q*.012);vec3 c=vec3(texture2D(t,p+ca).r,texture2D(t,p).g,texture2D(t,p-ca).b);vec3 s=texture2D(sf,p).rgb;c=mix(c,s,smoothstep(.0012,.0042,cc(dz(p)))*on);c+=texture2D(b,p).rgb*.085;c+=vec3(1.,.72,.4)*fl*exp(-L*2.2);c*=1.-smoothstep(.25,1.05,length(v*vec2(1.1,1.25)))*.72;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\nfloat g=fract(sin(dot(gl_FragCoord.xy+fract(time)*91.,vec2(12.9898,78.233)))*43758.5453);gl_FragColor.rgb+=(g-.5)*.022;}',{toneMapped:true});
 const go=(m,to)=>{q.material=m;r.setRenderTarget(to);r.render(qs,qc)};
 return{size(w,h){main.setSize(w,h);soft.setSize(w>>1,h>>1);mip.forEach((m,i)=>m.setSize(Math.max(2,w>>i+1),Math.max(2,h>>i+1)));[dof,comp].forEach(m=>m.uniforms.asp.value=w/h)},
-render(){r.setRenderTarget(main);r.render(sc,cam);r.shadowMap.autoUpdate=false;r.autoClear=false;const C=comp.uniforms,F=dof.uniforms;
+render(){r.setRenderTarget(main);r.render(sc,cam);r.autoClear=false;const C=comp.uniforms,F=dof.uniforms;
 F.foc.value=C.foc.value=FX.focus;F.ap.value=C.ap.value=FX.ap;C.on.value=tier>1?1:0;if(tier>1){F.t.value=main.texture;go(dof,soft)}
 let src=main;mip.forEach((m,i)=>{const U=down.uniforms;U.t.value=src.texture;U.px.value.set(.5/src.width*1.6,.5/src.height*1.6);U.cut.value=i?0:1;go(down,m);src=m});for(let i=3;i>=0;i--){upM.uniforms.t.value=mip[i+1].texture;upM.uniforms.px.value.set(1/mip[i+1].width,1/mip[i+1].height);go(upM,mip[i])}
-C.t.value=main.texture;C.age.value=FX.age;C.fl.value=FX.flash;C.time.value=clk.value;go(comp,null);r.autoClear=true;r.shadowMap.autoUpdate=true}}})();
+C.t.value=main.texture;C.age.value=FX.age;C.fl.value=FX.flash;C.time.value=clk.value;go(comp,null);r.autoClear=true}}})();
 // Texturas dibujadas
 const cv=(w,h,f,srgb=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const grain=(c,w,h,k)=>{const d=c.getImageData(0,0,w,h);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*k;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}c.putImageData(d,0,0)};
@@ -205,7 +206,7 @@ bare(on){tis.visible=liner.visible=on;if(on)return;jig.add(ribs);ribs.position.s
 lidHome:{p:V(0,d/2+.03,-d/2-.1),r:new T.Euler(-PI/2+.03,0,0)}};
 ribs.add(A,B,t1,t2,bow);jig.add(base,lid,liner,tis,ribs);b.tie(0);g.rotation.y=g.userData.ry=[.12,-.1,.06,-.15,.1,-.05][i%6];root.add(g);boxes.push(b)}
 // Mesa
-let TF=1.75;const TY=-.95,TZ=3.2,FY=-2.7,TB=1.3,table=Gp();root.add(table);
+let TF=1.75;const TY=-.95,TZ=3.2,FY=-2.7,TB=1.6,table=Gp();root.add(table);
 {const ft=oak.clone();ft.repeat.set(7,6);ft.needsUpdate=true;const fl=M(new T.PlaneGeometry(60,44),new T.MeshStandardMaterial({map:ft,color:'#4a3a34',roughness:.85,envMapIntensity:.3}),0,FY,8);fl.rotation.x=-PI/2;fl.castShadow=false;root.add(fl)}
 const oakM=new T.MeshStandardMaterial({map:oak,bumpMap:oak,bumpScale:1.4,roughness:.44,color:'#fff0e2',envMapIntensity:.6});
 // Camino azul noche con hilo de oro, tejido
@@ -243,15 +244,15 @@ const bauble=(c,q,ro=.1)=>{const g=Gp(ball(metal(c,ro),0,0,0,q),M(new T.Cylinder
 const fir=(len,sd)=>{const g=Gp(),b=new T.CatmullRomCurve3([V(-len/2,.05,0),V(-len*.15,.06,.1*sd),V(len*.2,.06,-.07*sd),V(len/2,.05,0)]),n=Math.round(len*420),im=new T.InstancedMesh(new T.ConeGeometry(.007,.17,4),std('#1a5230',{roughness:.6}),n),q=new T.Quaternion,m=new T.Matrix4,d=V(),u=V(0,1,0);g.add(M(new T.TubeGeometry(b,40,.012,6),std('#2a1a0e',{roughness:.9})));for(let i=0;i<n;i++){const t=Math.random(),p=b.getPoint(t);d.set(R(1,-1),R(1,-.1),R(1,-1)).normalize().addScaledVector(b.getTangent(t),.8).normalize();q.setFromUnitVectors(u,d);p.addScaledVector(d,.075);im.setMatrixAt(i,m.compose(p,q,V(1,R(1.25,.7),1)))}im.receiveShadow=true;im.frustumCulled=false;g.add(im);for(let i=0;i<4;i++)g.add(ball(i%2?gold:std('#8d0f22',{roughness:.12,clearcoat:1}),(i/3-.5)*len*.7,.07,R(.1,-.1),.035));return g};
 const curl=(m,c,n)=>{const o=strip(n*30|0,m);o.userData.set(t=>{const a=t*n*6.28,q=.045+.035*t;return[(t-.5)*c,q*1.02+Math.sin(a)*q,Math.cos(a)*q+.08*Math.sin(t*4),.032,0,0]});return o};
 // [objeto, posición ancha, posición en celular, no brinca]
-const deco=[[bottle(),[-1.75,-.75],[-1.02,-.72]],[flute(),[-2.2,-.3],[-1.22,-.28]],[flute(),[-1.86,.02],[-.98,-.2]],[grapes(),[1.35,-.72],[.62,-.98]],[clock(),[2.2,-.28],[1.08,-.36]],[hat(),[-2.95,.05],[-2,.3]],[cake(),[2.95,-.55],[2.1,-.6]],
-[candle(.42,1.25),[-1.12,-.98],[-.5,-1.02]],[candle(.3,1),[.78,-1.05],[1.12,-.95]],[candle(.2,0,.1),[1.62,.12],[1.2,.42]],[candle(.46,1.25),[3.72,-.1],[2.3,.1]],[candle(.42,1.2),[-3.6,-.35],[-2.3,-.5]],[candle(.16,0,.11),[-2.5,.75],[-1.28,.55]],
-[bauble('#d9a23a',.13),[-1.3,.55],[-1.05,.95]],[bauble('#c9d0dc',.1,.3),[-1.05,.82],[-.8,1.1]],[bauble('#1c2f8a',.14),[2.05,.62],[1,.98]],[bauble('#d9a23a',.09,.3),[2.35,.45],[.76,1.14]],[bauble('#9a1228',.12),[3.3,.55],[1.9,.9]],[bauble('#c9d0dc',.12),[-3.15,.72],[-1.9,.9]],
-[fir(1.9,1),[-2.55,-1.05],[-1.3,-1.12],1],[fir(1.9,-1),[2.2,-1.12],[1.35,-1.14],1],[curl(gold,.8,4),[-2,1.15],[-.6,1.35],1],[curl(rib[1],.7,3.5),[1.5,1.05],[.5,1.4],1],[curl(rib[2],.6,3),[2.9,1.1],[1.8,1.2],1]];deco.forEach(([o])=>{table.add(o);o.userData.vy=0;o.userData.y=0;o.userData.t=0});deco[4][0].rotation.y=-.35;deco[3][0].rotation.y=.4;deco[21][0].rotation.y=.5;deco[22][0].rotation.y=-.6;
+const deco=[[bottle(),[-.98,-.95],[-.72,-1.02]],[flute(),[-2.72,-.85],[-1.28,-1.2]],[flute(),[-2.42,-1.12],[-1.02,-1.3]],[grapes(),[1.02,-.98],[.72,-1.05]],[clock(),[2.72,-.92],[1.22,-1.15]],[hat(),[-3.3,-.5],[-2.3,-.3]],[cake(),[3.6,-.6],[2.4,-.5]],
+[candle(.46,1.3),[-1.55,-1.25],[-.36,-1.35]],[candle(.36,1.15),[1.6,-1.25],[.34,-1.38]],[candle(.2,0,.1),[.95,1.1],[.95,1.35]],[candle(.46,1.25),[4.05,.3],[2.5,.4]],[candle(.42,1.2),[-3.95,-.1],[-2.5,-.6]],[candle(.16,0,.11),[-1.05,1.15],[-1,1.2]],
+[bauble('#d9a23a',.13),[-.98,.62],[-.72,1.5]],[bauble('#c9d0dc',.1,.3),[-1.5,1.05],[-.5,1.72]],[bauble('#1c2f8a',.14),[.98,.66],[.66,1.66]],[bauble('#d9a23a',.09,.3),[1.4,1],[.42,1.86]],[bauble('#9a1228',.12),[3.2,.75],[1.9,1.1]],[bauble('#c9d0dc',.12),[-3.2,.8],[-1.9,1.1]],
+[fir(1.9,1),[-2.55,-1.42],[-1.3,-1.46],1],[fir(1.9,-1),[2.5,-1.42],[1.35,-1.46],1],[curl(gold,.8,4),[-2.3,1.2],[-.9,2],1],[curl(rib[1],.7,3.5),[2.2,1.2],[1,2.05],1],[curl(rib[2],.6,3),[3.3,1.15],[1.9,1.6],1]];deco.forEach(([o])=>{table.add(o);o.userData.vy=0;o.userData.y=0;o.userData.t=0});deco[4][0].rotation.y=-.35;deco[3][0].rotation.y=.4;deco[21][0].rotation.y=.5;deco[22][0].rotation.y=-.6;
 // sombra suave bajo cada cosa
 const shT=cv(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.5,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,64,64)}),shM=new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false}),blob=q=>{const m=new T.Mesh(new T.PlaneGeometry(q,q),shM);m.rotation.x=-PI/2;m.renderOrder=1;table.add(m);return m};
 deco.forEach((d,i)=>{if(!d[3])d[4]=blob([.55,.4,.4,.55,.7,.65,1.25][i]??.5)});
 const heroSh=blob(2);heroSh.position.set(0,TY+.03,TZ);heroSh.visible=false;
-const warm=new T.PointLight('#ff9d4c',6,8,1.7);warm.position.set(-1.1,TY+1.35,TZ-.55);const warm2=new T.PointLight('#ff9d4c',5,8,1.7);warm2.position.set(1.5,TY+1.15,TZ+.3);table.add(warm,warm2);
+const warm=new T.PointLight('#ff9d4c',6,8,1.7);warm.position.set(-1.4,TY+1.4,TZ-.6);const warm2=new T.PointLight('#ff9d4c',5,8,1.7);warm2.position.set(1.5,TY+1.15,TZ+.3);table.add(warm,warm2);
 {const im=new T.InstancedMesh(new T.CircleGeometry(.02,8),new T.MeshStandardMaterial({metalness:.7,roughness:.3,side:T.DoubleSide}),240),d=new T.Object3D;for(let i=0;i<240;i++){d.position.set(R(4.2,-4.2),TY+.034,TZ+R(1.6,-1.2));d.rotation.set(-PI/2+R(.3,-.3),0,0);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,new T.Color(['#e8b755','#9fb4ff','#f4ead2','#a5142f'][i%4]))}im.receiveShadow=true;table.add(im);table.userData.conf=im}
 // Adornos
 const digit={2:[[-.26,.22,0],[-.19,.42,0],[0,.5,0],[.2,.42,0],[.25,.22,0],[.12,-.04,0],[-.1,-.26,0],[-.25,-.43,0],[-.2,-.48,0],[0,-.48,0],[.27,-.48,0]],0:[[0,.5,0],[.22,.34,0],[.27,0,0],[.22,-.34,0],[0,-.5,0],[-.22,-.34,0],[-.27,0,0],[-.22,.34,0]],7:[[-.27,.47,0],[0,.47,0],[.2,.47,0],[.25,.43,0],[.16,.2,0],[.02,-.15,0],[-.09,-.5,0]]};
@@ -282,7 +283,7 @@ const dist=P0.z+14;view={h:2*dist*Math.tan(PI/12),y:ch};view.w=view.h*cam.aspect
 const e=cols*.66+.5;bl.position.set(-e-.1,rows*RH*.66,-.2);br.position.set(e+.1,rows*RH*.66,-.2);bl.scale.setScalar(W0>700?1:.62);br.scale.setScalar(W0>700?1:.62);
 cam.position.copy(P0);cam.quaternion.copy(Q0);FX.focus=P0.z;FX.ap=.5;cam.updateProjectionMatrix();cam.updateMatrixWorld();
 $('slots').querySelectorAll('button').forEach((b,i)=>{const [x,y]=spot(i),q=n=>n.project(cam),a=q(V(x-.62,y+1,.4)),z=q(V(x+.62,y-.3,.4));b.style.cssText=`left:${(a.x+1)/2*W0}px;top:${(1-a.y)/2*H0}px;width:${(z.x-a.x)/2*W0}px;height:${(a.y-z.y)/2*H0}px`})}
-const tw2=wide?8.9:6;TW.w=tw2;TF=wide?1.75:2.5;if(table.userData.w!=tw2){table.userData.w=tw2;setTable(tw2);table.userData.conf.scale.x=tw2/8.6;deco.forEach(([o,a,b,,h])=>{const [x,z]=wide?a:b;o.position.set(x,TY+.018,TZ+z);h?.position.set(x,TY+.032,TZ+z)})}
+const tw2=wide?8.9:6;TW.w=tw2;TF=wide?1.75:2.5;SPX=wide?1.85:1.42;if(table.userData.w!=tw2){table.userData.w=tw2;setTable(tw2);table.userData.conf.scale.x=tw2/8.6;deco.forEach(([o,a,b,,h])=>{const [x,z]=wide?a:b;o.position.set(x,TY+.018,TZ+z);h?.position.set(x,TY+.032,TZ+z)})}
 D=Math.max(3.95/.536,2.5/(.536*cam.aspect));const Dc=Math.max(3.75/.536,3/(.536*cam.aspect)),t=V(0,TY+.93,TZ),el=.3;P1.set(0,t.y+Math.sin(el)*Dc,t.z+Math.cos(el)*Dc);const m=new T.Matrix4().lookAt(P1,t,V(0,1,0));Q1.setFromRotationMatrix(m);DD=near?Dc:D;layout.Dc=Dc;
 if(near&&!moving)aim(1);cam.updateProjectionMatrix();cam.updateMatrixWorld();if(ends)lineup();wake()};
 const build=()=>{shelf.clear();strands.clear();const w=cols*1.32+.2;for(let q=0;q<rows;q++){const y=q*RH;const pl=M(new T.BoxGeometry(w,.1,1.12),woodM,0,y-.05,0);shelf.add(pl)}
@@ -298,6 +299,13 @@ const home=(b,i)=>{b.g.position.set(...spot(i));b.g.rotation.set(0,b.g.userData.
 const tws=new Set;let until=0,dirty=true;const wake=()=>{dirty=true;until=performance.now()+400};
 const tw=(ms,f,e=t=>t*t*(3-2*t))=>new Promise(ok=>{if(still)ms=1;tws.add({s:performance.now(),ms,f,e,ok})}),wait=ms=>tw(still?1:ms,()=>{});
 const spring=t=>1-Math.exp(-6*t)*Math.cos(11*t)*(1-t);
+// Los regalos sin abrir hacen fila: los tres del centro bajan a la mesa, los demás esperan en el estante.
+// Todo sale de una sola posición continua (pos), así que nunca brincan
+let row=[],sel=0,pos=0,vel=0,E=0,solo=0,inn=false,SPX=1.85;
+const pose=(s,dt)=>{if(still){pos=sel;vel=0}else{for(let k=0;k<2;k++){vel+=((sel-pos)*70-vel*14.5)*dt/2;pos+=vel*dt/2}}
+row.forEach((j,k)=>{const b=boxes[j];if(b.ctl)return;const o=k-pos,a=Math.min(1,Math.abs(o)),me=k==sel;let w=sm(clamp(2-Math.abs(o)))*E;if(!me||inn)w*=1-solo;const [x,y]=spot(j),g=b.g,z=Math.min(1,w*1.5),hop=Math.abs(Math.sin((pos-Math.round(pos))*PI))*.13*w;
+g.position.set(x+(o*SPX-x)*w,y+(TY+.018-y)*w+Math.sin(w*PI)*.4+hop,(TZ-.12*a)*z);g.scale.setScalar(1+(HS*(1-.12*a)-1)*w);const r0=b.g.userData.ry;g.rotation.set(0,r0+(-.38*(1-a)-Math.sign(o)*.3*a-r0)*w+(me&&!still&&!b.item?Math.sin(s*.9)*.06*w:0),clamp(vel*.03+.5)*w*.2-.1*w)});
+heroSh.visible=E>.9&&!inn&&!!hero&&!hero.ctl;heroSh.position.x=(sel-pos)*SPX};
 let left=null,goal=0,tie=0,onTie=null,strain=0,pdir=0,push=0;const clearLeft=()=>{if(left){left.ribs.visible=false;left=null}};
 const reset=i=>{const b=boxes[i];if(b.item){b.jig.remove(b.item);b.item=null}if(left===b)left=null;b.bare(false);home(b,i)};
 const make=(i,p)=>{const it=isWin(i)?giftCard(nm(p)):things[st.inside[i]]();boxes[i].jig.add(it);return boxes[i].item=it};
@@ -318,10 +326,17 @@ const lineup=()=>{const n=ends.length,tall=cam.aspect<1,z=cam.position.z-D,vh=D*
 const api={layout,wake,
 sync(){for(let i=0;i<N;i++){const p=st.by[i];if(p<0){if(boxes[i].item&&boxes[i]!==hero)reset(i);if(!st.on)clearLeft()}else if(boxes[i]!==hero)openAt(i,p);tag(i,p>=0?nm(p):String(i+1),p>=0&&isWin(i))}setClock(st.on?st.turn:0);wake()},
 hover(i){const b=boxes[i];if(hero||b.item||!st.on)return;tw(420,t=>{b.jig.rotation.z=Math.sin(t*PI*4)*.045*(1-t);b.jig.position.y=Math.sin(t*PI)*.06})},
-async take(i){clearLeft();const b=hero=boxes[i];b.moving=moving=true;near=true;DD=layout.Dc;goal=tie=0;dim.renderOrder=5;dim.visible=true;dim.position.set(0,0,1.75);const a=b.g.position.clone(),z=V(0,TY+.004,TZ),ry=b.g.userData.ry;await tw(1250,t=>{const k=clamp(t*1.05);aim(t);heroSh.visible=t>.9;b.g.position.lerpVectors(a,z,k);b.g.position.y+=Math.sin(k*PI)*.9;b.g.position.z=a.z+(z.z-a.z)*Math.min(1,k*1.5);b.g.scale.setScalar(1+(HS-1)*t);b.g.rotation.set(0,ry*(1-t)-.38*t,0);dim.material.opacity=.3*t});aim(1);thump();clink();FX.shake=.18;await tw(260,t=>{b.jig.scale.y=1-Math.sin(t*PI)*.07});b.moving=moving=false},
-async drop(i){const b=boxes[i];b.moving=moving=true;if(b.item){root.attach(b.ribs);left=b}else b.tie(0);const a=b.g.position.clone(),z=V(...spot(i)),q=b.g.rotation.y,it=b.item,y0=it?.position.y,s0=it?.scale.x,rx=it?.rotation.x,ry=it?it.rotation.y%(2*PI):0,lp=b.lid.position.clone(),lq=b.lid.quaternion.clone(),hq=new T.Quaternion().setFromEuler(b.lidHome.r);b.free=false;await tw(1050,t=>{aim(1-t);b.g.position.lerpVectors(a,z,t);b.g.position.y+=Math.sin(t*PI)*.7;b.g.scale.setScalar(HS+(1-HS)*t);b.g.rotation.y=q+(b.g.userData.ry-q)*t;heroSh.visible=false;dim.material.opacity=.3*(1-t);if(it){it.position.y=y0+(restY(i)-y0)*t;it.scale.setScalar(s0+(.78-s0)*t);it.rotation.set(rx*(1-t),ry*(1-t),0);b.lid.position.lerpVectors(lp,b.lidHome.p,t);b.lid.quaternion.slerpQuaternions(lq,hq,t)}});near=false;b.moving=moving=false;hero=null;dim.visible=false},
+async take(i){clearLeft();row=[];for(let k=0;k<N;k++)if(st.by[k]<0)row.push(k);sel=pos=row.indexOf(i);vel=solo=0;hero=boxes[i];moving=hero.moving=true;near=true;DD=layout.Dc;goal=tie=0;dim.renderOrder=5;dim.visible=true;dim.position.set(0,0,1.45);swish();await tw(1350,t=>{E=t;aim(t);dim.material.opacity=.3*t});aim(1);thump();clink();FX.shake=.18;moving=hero.moving=false},
+go(d){const n=row.length;if(n<2||!hero||goal)return row[sel];const b=hero;b.jig.rotation.z=b.jig.position.x=b.jig.position.y=0;sel=(sel+d+n)%n;hero=boxes[row[sel]];swish();tone(520+sel*30,.05,.12,'sine',.08);return row[sel]},
+// todos de regreso al estante
+async leave(){moving=hero.moving=true;await tw(1100,t=>{E=1-t;aim(1-t);dim.material.opacity=.3*(1-t)});hero.moving=moving=false;row.forEach(j=>home(boxes[j],j));row=[];hero=null;near=false;dim.visible=heroSh.visible=false},
+// guarda el regalo abierto; con stay la fila se cierra y sigue el siguiente jugador en la mesa
+async drop(i,stay){const b=boxes[i];b.ctl=b.moving=true;root.attach(b.ribs);left=b;const a=b.g.position.clone(),z=V(...spot(i)),q=b.g.rotation.y,it=b.item,y0=it.position.y,s0=it.scale.x,rx=it.rotation.x,ry=it.rotation.y%(2*PI),lp=b.lid.position.clone(),lq=b.lid.quaternion.clone(),hq=new T.Quaternion().setFromEuler(b.lidHome.r),rs=b.ribs.scale.x;b.free=false;if(!stay)moving=true;
+await tw(1050,t=>{if(!stay){aim(1-t);dim.material.opacity=.3*(1-t)}b.ribs.scale.setScalar(Math.max(.001,rs*(1-t)));b.g.position.lerpVectors(a,z,t);b.g.position.y+=Math.sin(t*PI)*.7;b.g.scale.setScalar(HS+(1-HS)*t);b.g.rotation.set(0,q+(b.g.userData.ry-q)*t,0);it.position.y=y0+(restY(i)-y0)*t;it.scale.setScalar(s0+(.78-s0)*t);it.rotation.set(rx*(1-t),ry*(1-t),0);b.lid.position.lerpVectors(lp,b.lidHome.p,t);b.lid.quaternion.slerpQuaternions(lq,hq,t)});
+clearLeft();b.ctl=b.moving=false;goal=tie=0;row=row.filter(k=>k!=i);if(!stay){row.forEach(j=>home(boxes[j],j));row=[];E=solo=0;hero=null;near=moving=false;dim.visible=heroSh.visible=false;return -1}
+sel=Math.min(sel,row.length-1);pos=sel;vel=0;hero=boxes[row[sel]];hero.moving=inn=true;solo=1;heroSh.visible=false;swish();await tw(1000,t=>{solo=1-t});inn=hero.moving=false;thump();clink();return row[sel]},
 shake(){const b=hero;tw(700,t=>{const k=Math.sin(t*PI*9)*(1-t);b.jig.rotation.z=k*.13;b.jig.position.x=k*.1;b.jig.position.y=Math.abs(k)*.14})},
-pull(d,done,dx=0){if(!hero)return 0;onTie=done;goal=Math.min(1,goal+d);strain=Math.min(1,strain+.25+d);pdir=dx;if(still)tie=goal-.0001;return goal},
+pull(d,done,dx=0){if(!hero)return 0;if(!goal)tw(700,t=>solo=t);onTie=done;goal=Math.min(1,goal+d);strain=Math.min(1,strain+.25+d);pdir=dx;if(still)tie=goal-.0001;return goal},
 drum(){const b=hero;FX.hushT=1;return tw(1250,t=>{b.jig.rotation.z=Math.sin(t*78)*.024*t*t;b.jig.position.y=Math.abs(Math.sin(t*41))*.03*t*t;b.lid.position.y=b.top-.085+Math.abs(Math.sin(t*36))*.055*t*t;pop.position.copy(b.g.position);pop.position.y+=b.h*HS+.1;pop.intensity=5*t*t},t=>t)},
 async open(i,p,win){const b=hero;b.bare.call(b,true);b.jig.rotation.z=b.jig.position.y=0;const it=make(i,p);it.position.y=.3;it.scale.setScalar(.001);FX.hushT=0;bangS();clink();clap(A3.copy(b.g.position).add(E3.set(0,b.h*HS+.1,0)).clone(),win?CN:420,win?1:.62);if(win)fest=true;const lp=b.lid.position.clone(),lz=V(-.72,.3,-.66);tw(950,t=>{b.lid.position.lerpVectors(lp,lz,t);b.lid.position.y+=Math.sin(t*PI)*1.35;b.lid.rotation.set(-1.15*t,.5*t,.25*t+Math.sin(t*PI)*1.5)});
 if(win&&!still){await wait(330);tw(260,t=>FX.tempo=1-.95*t);await wait(200);arp();tw(500,t=>dim.material.opacity=.3+.52*t);spell(nm(p),layout.Dc*.84,cam.aspect>1?.235:.2);await wait(1150)}
@@ -330,11 +345,11 @@ if(win&&!still){await wait(900);FX.tempo=1;unspell();patter();tw(700,t=>dim.mate
 calm(){fest=false;FX.tempo=1},
 finale(){fest=true;DD=D;dim.renderOrder=7;dim.visible=true;dim.position.set(0,ch,cam.position.z-D-.7);tw(500,t=>dim.material.opacity=.6*t);ends=winners().map(p=>{const c=giftCard(nm(p));c.userData.in=true;c.scale.setScalar(.001);order(c,8);sc.add(c);return c});lineup();if(!still){for(const s of[-1,1])spawn(CN/2,c=>{c.p.set(s*DD*.268*cam.aspect*1.05,-DD*.2,-DD+R(1,-.6)).applyQuaternion(cam.quaternion).add(cam.position);c.v.set(-s*R(5,.6)*Math.min(1.3,cam.aspect+.2),R(9,4),R(.6,-.6))});FX.age=0;FX.c.set(.5,.3);wait(420).then(()=>{if(ends){arp();spell('Feliz '+YEAR,D*.9,.02,.8)}});wait(3100).then(()=>{unspell();patter()})}ends.forEach((c,i)=>wait((still?0:3000)+i*380).then(()=>tw(800,t=>c.scale.setScalar(Math.max(.001,c.userData.s*t)),spring)).then(()=>{c.userData.in=false}))},
 async unfinale(){const e=ends;ends=null;fest=false;await tw(350,t=>{e.forEach(c=>c.scale.setScalar(Math.max(.001,c.userData.s*(1-t))));dim.material.opacity=.6*(1-t)});e.forEach(c=>sc.remove(c));dim.visible=false}};
-let last=performance.now(),seen=true,rl=0,slow=0,sn=0;const C0=V(),Q2=new T.Quaternion,E4=new T.Quaternion,eu=new T.Euler;new IntersectionObserver(e=>{seen=e[0].isIntersecting;last=performance.now()}).observe($('stage'));
-const d=new T.Object3D,loop=now=>{requestAnimationFrame(loop);const rd=now-rl;rl=now;if(AUTO&&seen&&tier&&rd<400&&!document.hidden){slow+=rd;if(++sn>=50){if(slow/sn>42){tier--;r.shadowMap.type=T.PCFShadowMap;layout()}slow=sn=0}}if(!seen&&!tws.size)return;const hot=tws.size||hero||ends||flying||dirty||now<until;if(!hot&&(still||now-last<31))return;const dt=Math.min(.05,(now-last)/1000);last=now;const gt=dt*FX.tempo,rdt=Math.min(.5,rd/1000)*(tws.size||hero||ends?1:0)||dt;if(!still)clk.value+=dt*(.25+.75*FX.tempo);
+let last=performance.now(),seen=true,rl=0,slow=0,sn=0,fr=0,was=0,stop=0;const C0=V(),Q2=new T.Quaternion,E4=new T.Quaternion,eu=new T.Euler;new IntersectionObserver(e=>{seen=e[0].isIntersecting;last=performance.now()}).observe($('stage'));
+const setQ=()=>{const q=tier>1?2048:1024;if(key.shadow.mapSize.x!=q){key.shadow.mapSize.set(q,q);key.shadow.map?.dispose();key.shadow.map=null}layout()};const d=new T.Object3D,loop=now=>{requestAnimationFrame(loop);const rd=now-rl;rl=now;if(AUTO&&!stop&&seen&&rd<400&&!document.hidden){slow+=rd;if(++sn>=45){const m=slow/sn;slow=sn=0;if(was&&m>was*.88){tier=Math.min(2,tier+1);stop=1;setQ()}else if(m>23&&tier){was=m;tier--;setQ()}else was=0}}if(!seen&&!tws.size)return;const hot=tws.size||hero||ends||flying||dirty||now<until;if(!hot&&still)return;r.shadowMap.needsUpdate=!!hot||!(fr++&3);const dt=Math.min(.05,(now-last)/1000);last=now;const gt=dt*FX.tempo,rdt=Math.min(.5,rd/1000)*(tws.size||hero||ends?1:0)||dt;if(!still)clk.value+=dt*(.25+.75*FX.tempo);
 for(const w of[...tws]){const t=Math.min(1,Math.max(0,(now-w.s)/w.ms));w.f(w.e(t));if(t>=1){w.f(w.e(1));tws.delete(w);w.ok()}}
 if(!still)fire(gt);FX.age+=gt*1.15;FX.flash*=Math.exp(-dt*7);FX.gust*=Math.exp(-dt*2.4);FX.shake*=Math.exp(-dt*4.5);FX.hush+=(FX.hushT-FX.hush)*(1-Math.exp(-dt*5));if(FX.age<9&&!FX.hushT)pop.intensity*=Math.exp(-dt*3.4);const s=now/1000;if(!still){bl.rotation.z=Math.sin(s*.6)*.025;br.rotation.z=Math.sin(s*.5+1)*.025;if(glow)glow.material.opacity=.5+.1*Math.sin(s*2.2)}
-if(hero?.free&&hero.item&&!hero.moving){const k=(now-hero.t0)/1000;hero.item.rotation.y=still?.38:.38+Math.sin(k*1.1)*.55*Math.min(1,k)}
+if(row.length)pose(s,dt);if(hero?.free&&hero.item&&!hero.moving){const k=(now-hero.t0)/1000;hero.item.rotation.y=still?.38:.38+Math.sin(k*1.1)*.55*Math.min(1,k)}
 if(ends&&!still)ends.forEach((c,i)=>{c.rotation.set(Math.sin(s*1.1+i)*.07,Math.sin(s*.9+i*1.3)*.24,Math.sin(s*.7+i)*.03)});
 if(hero&&goal>tie){tie=Math.min(goal,tie+Math.max(.012,(goal-tie)*7)*dt*(still?99:1.2));hero.tie(tie);if(!still){hero.jig.rotation.z=(Math.sin(s*61)*.007-pdir*.05)*strain;hero.jig.position.x=pdir*.05*strain}if(tie>=1&&onTie){const f=onTie;onTie=null;f()}}
 strain*=Math.exp(-dt*4);push+=((hero&&!hero.moving?tie*.07+FX.hush*.05:0)-push)*(1-Math.exp(-dt*3));
@@ -367,22 +382,28 @@ $('names').addEventListener('input',e=>{st.names[e.target.dataset.n]=e.target.va
 $('names').addEventListener('paste',e=>{const l=e.clipboardData.getData('text').split(/[\n,;]+/).map(s=>s.replace(/^\s*\d+[.)-]\s*/,'').trim()).filter(Boolean);if(l.length<2)return;e.preventDefault();const s=+e.target.dataset.n;l.slice(0,N-s).forEach((n,i)=>st.names[s+i]=n.slice(0,24));fill();save()});
 $('amount').oninput=e=>{st.amount=e.target.value.trim();save()};
 const up=()=>$('stage').scrollIntoView({behavior:'instant'});
-$('go').onclick=()=>{if(!G)return;st.order=mix(st.names.keys());st.inside=mix([-1,-1,-1,...junk.keys()]);st.by=Array(N).fill(-1);st.turn=0;st.on=true;save();draw();bell();up()};
-const show=(ids)=>['shake','back','next','copy','close'].forEach(i=>$(i).hidden=!ids.includes(i));
+$('go').onclick=()=>{if(!G)return;st.order=mix(st.names.keys());st.inside=mix([-1,-1,-1,...junk.keys()]);st.by=Array(N).fill(-1);st.turn=0;st.on=true;save();draw();bell();up();sit(0)};
+const show=(ids)=>['prev','nxt','shake','back','next','copy','close'].forEach(i=>$(i).hidden=!ids.includes(i));
 const enter=(c='')=>{up();document.body.classList.add('busy');$('open').className=c;$('open').hidden=false};
 const leave=()=>{$('open').hidden=true;document.body.classList.remove('busy');G.layout();draw()};
 $('slots').innerHTML=Array.from({length:N},(_,i)=>`<button data-b="${i}"></button>`).join('');
 $('slots').addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&e.pointerType=='mouse')G?.hover(+b.dataset.b)});
-$('slots').onclick=async e=>{const s=e.target.closest('button');if(!s||s.disabled||busy||!G)return;pick=+s.dataset.b;hits=0;busy=true;$('ot').textContent=`${nm(st.order[st.turn])} y el regalo ${pick+1}`;$('om').textContent='Jala el listón para desenvolverlo.';show(['shake','back']);enter();$('big').focus({preventScroll:true});await G.take(pick);busy=false};
+// En la mesa: flechas para cambiar de regalo
+const choose=()=>{hits=0;$('open').className='';$('ot').textContent=`${nm(st.order[st.turn])} y el regalo ${pick+1}`;$('om').textContent=N-st.turn>1?'Cambia de regalo con las flechas y jala el listón del que quieras.':'Queda el último. Jala el listón para abrirlo.';show(N-st.turn>1?['prev','nxt','shake','back']:['shake','back'])};
+const sit=async i=>{if(busy||!G)return;pick=i;busy=true;choose();enter();$('big').focus({preventScroll:true});await G.take(i);busy=false};
+const go=d=>{if(busy||hits||$('open').hidden||$('open').className||N-st.turn<2)return;pick=G.go(d);$('ot').textContent=`${nm(st.order[st.turn])} y el regalo ${pick+1}`};
+$('prev').onclick=()=>go(-1);$('nxt').onclick=()=>go(1);
+addEventListener('keydown',e=>{if($('open').hidden||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();go(e.key=='ArrowLeft'?-1:1)});
+$('slots').onclick=e=>{const s=e.target.closest('button');if(s&&!s.disabled)sit(+s.dataset.b)};
 const noises=['Suena a algo. O a nada. Difícil saberlo.','Suena como a doce uvas rodando.','Algo se movió. ¿O fuiste tú?','Suena caro. O suena a papa.','El regalo dice que no se vale preguntar.'];
 $('shake').onclick=()=>{if(busy||hits)return;G.shake();rattle();$('om').textContent=noises[rnd(noises.length)]};
-$('back').onclick=async()=>{if(busy||hits)return;busy=true;$('open').hidden=true;await G.drop(pick);leave();busy=false};
+$('back').onclick=async()=>{if(busy||hits)return;busy=true;$('open').hidden=true;await G.leave();leave();busy=false};
 let down=null,moved=0,swishAt=0;
-const pull=(d,dx=0)=>{if(busy||$('open').className||hits>=1)return;const g=G.pull(d,reveal,dx);if(!hits)$('back').hidden=$('shake').hidden=true;hits=g;const n=performance.now();if(n-swishAt>170){swishAt=n;swish();creak(g)}$('om').textContent=g<.5?'Se está soltando el moño…':g<1?'¡Ya casi! Sigue jalando.':''};
+const pull=(d,dx=0)=>{if(busy||$('open').className||hits>=1)return;const g=G.pull(d,reveal,dx);if(!hits)show([]);hits=g;const n=performance.now();if(n-swishAt>170){swishAt=n;swish();creak(g)}$('om').textContent=g<.5?'Se está soltando el moño…':g<1?'¡Ya casi! Sigue jalando.':''};
 $('big').onpointerdown=e=>{down=[e.clientX,e.clientY];moved=0;try{$('big').setPointerCapture(e.pointerId)}catch{}};
 $('big').onpointermove=e=>{if(!down)return;const dx=e.clientX-down[0],q=Math.hypot(dx,e.clientY-down[1]);moved+=q;down=[e.clientX,e.clientY];if(moved>8&&q)pull(q/Math.min(620,innerWidth*1.3),dx/q)};
 $('big').onpointerup=$('big').onpointercancel=()=>{down=null};
-$('big').onclick=()=>{if(moved<=8)pull(.34);moved=0};
+$('big').onclick=e=>{if(moved<=8){const x=e.detail?e.clientX/innerWidth:.5;if(!hits&&N-st.turn>1&&(x<.24||x>.76))go(x<.5?-1:1);else pull(.34)}moved=0};
 const reveal=async()=>{
 busy=true;show([]);$('om').textContent='';
 const b=pick,p=st.order[st.turn],win=isWin(b);st.by[b]=p;st.turn++;save(); // se guarda antes de la animación: recargar no cambia el resultado
@@ -391,7 +412,7 @@ await G.drum();bell();$('open').className='out';
 if(win){$('ot').textContent=`¡${nm(p)} ganó!`;$('om').textContent=`Una tarjeta de regalo de Amazon${st.amount?' de '+st.amount:''}. ¡Feliz año!`;yay()}
 else{const j=junk[st.inside[b]];$('ot').textContent='Suerte para la próxima';$('om').textContent=`${nm(p)}, te tocó ${j[0]}. ${j[1]}`;aww()}
 await G.open(b,p,win);$('next').textContent=(win&&winners().length==W)||st.turn==N?'Ver ganadores':`Sigue ${nm(st.order[st.turn])}`;show(['next']);$('next').focus({preventScroll:true});busy=false};
-$('next').onclick=async()=>{if(busy)return;busy=true;const f=$('next').textContent=='Ver ganadores';$('open').hidden=true;G.calm();await G.drop(pick);busy=false;leave();if(f)finale()};
+$('next').onclick=async()=>{if(busy)return;busy=true;const f=$('next').textContent=='Ver ganadores';G.calm();if(f){$('open').hidden=true;await G.drop(pick);busy=false;leave();finale();return}show([]);$('ot').textContent=`Sigue ${nm(st.order[st.turn])}`;$('om').textContent='';pick=await G.drop(pick,true);draw();choose();busy=false;$('big').focus({preventScroll:true})};
 const finale=()=>{const w=winners();enter('end');$('ot').textContent='¡Tenemos tres ganadores!';$('om').textContent=`${w.slice(0,-1).map(nm).join(', ')} y ${nm(w.at(-1))}. `+(st.turn<N?'Los demás todavía pueden abrir su regalo.':'¡Feliz 2027 a todos!');$('copy').textContent='Copiar resultado';show(['copy','close']);G.finale();bell();yay()};
 $('finish').onclick=()=>{if(!busy)finale()};$('close').onclick=async()=>{if(busy)return;busy=true;$('open').hidden=true;await G.unfinale();leave();busy=false};
 $('copy').onclick=async()=>{const t='Ganadores de la rifa de fin de año: '+winners().map(nm).join(', ')+(st.amount?` (tarjeta de Amazon de ${st.amount})`:' (tarjeta de Amazon)');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copiado'}catch{$('om').textContent=t}};
