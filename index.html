@@ -384,7 +384,10 @@ $('names').addEventListener('input',e=>{st.names[e.target.dataset.n]=e.target.va
 $('names').addEventListener('paste',e=>{const l=e.clipboardData.getData('text').split(/[\n,;]+/).map(s=>s.replace(/^\s*\d+[.)-]\s*/,'').trim()).filter(Boolean);if(l.length<2)return;e.preventDefault();const s=+e.target.dataset.n;l.slice(0,N-s).forEach((n,i)=>st.names[s+i]=n.slice(0,24));fill();save()});
 $('amount').oninput=e=>{st.amount=e.target.value.trim();save()};
 const up=()=>$('stage').scrollIntoView({behavior:'instant'});
-$('go').onclick=()=>{if(!G)return;st.order=mix(st.names.keys());st.inside=mix([-1,-1,-1,...junk.keys()]);st.by=Array(N).fill(-1);st.turn=0;st.on=true;save();draw();bell();up();sit(0)};
+// Lugares pedidos: se sortea hasta que el orden los cumpla; lo demás queda al azar. No toca los premios
+const RULE=null,plain=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const turns=()=>{let o=mix(st.names.keys());if(!RULE)return o;const n=st.names.map(plain),at=x=>o.findIndex(p=>n[p]==x)+1,has=x=>n.includes(x),early=RULE.early.map(g=>g.filter(has)).filter(g=>g.length),fix=RULE.fix.filter(([x])=>has(x));for(let k=0;k<20000&&!(early.every(g=>g.some(x=>at(x)<=RULE.first))&&fix.every(([x,t])=>t.includes(at(x))));k++)o=mix(st.names.keys());return o};
+$('go').onclick=()=>{if(!G)return;st.order=turns();st.inside=mix([-1,-1,-1,...junk.keys()]);st.by=Array(N).fill(-1);st.turn=0;st.on=true;save();draw();bell();up();sit(0)};
 const show=(ids)=>['prev','nxt','shake','back','next','copy','close'].forEach(i=>$(i).hidden=!ids.includes(i));
 const enter=(c='')=>{up();document.body.classList.add('busy');$('open').className=c;$('open').hidden=false};
 const leave=()=>{$('open').hidden=true;document.body.classList.remove('busy');G.layout();draw()};
