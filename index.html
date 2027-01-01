@@ -60,7 +60,7 @@ footer{padding-block:22px 30px}footer .in{display:flex;flex-wrap:wrap;gap:12px 2
 <div id="open" role="group" aria-labelledby="ot" hidden><h2 id="ot"></h2><button id="big" aria-label="Jalar el listón"></button><div><p id="om" aria-live="polite"></p><div class="acts"><button id="shake">Agitar el regalo</button><button id="back" class="quiet">Escoger otro</button><button id="next"></button><button id="copy">Copiar resultado</button><button id="close" class="quiet">Volver al estante</button></div></div></div></section>
 <section id="people"><div class="in"><div id="edit"><h2>¿Quiénes juegan?</h2><p>Escribe los 12 nombres, o pega la lista completa en la primera casilla.</p><div class="grid" id="names"></div><label class="amount">Valor de cada tarjeta (opcional)<input id="amount" maxlength="14" autocomplete="off" placeholder="Por ejemplo, $25"></label></div>
 <div id="turns" hidden><h2>Orden de turnos</h2><p>Salió al azar. Pasar antes o después no cambia nada: todos tienen la misma probabilidad de ganar.</p><ol class="grid" id="order"></ol></div></div></section>
-<footer><div class="in"><p>Los premios se reparten al azar entre los regalos al empezar y ya no se mueven. Rifa entre amigos, sin relación con Amazon.</p><div class="acts"><button class="quiet" id="mute" aria-pressed="false">Silenciar</button><button class="quiet" id="reset" hidden>Empezar de nuevo</button></div></div></footer>
+<footer><div class="in"><p>Los premios se reparten al azar entre los regalos al empezar y ya no se mueven. Rifa entre amigos, sin relación con Amazon.</p><div class="acts"><button class="quiet" id="mute" aria-pressed="false">Silenciar</button><button class="quiet" id="reset" hidden>Envolver todo de nuevo</button></div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {
@@ -71,7 +71,7 @@ const mix=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=rnd(i+1);[a[i],a[j]]=
 const R=(a=1,b=0)=>b+Math.random()*(a-b),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Sorpresas: el orden importa, las partidas guardadas usan este índice
 const junk=[['un patito de hule','Flota mejor que tu suerte de hoy.'],['un calcetín sin pareja','El otro se quedó en el año viejo.'],['una papa','No es premio, pero te quiere.'],['un cactus','Tu primer abrazo del año, bajo tu propio riesgo.'],['un rollo de papel','Hoy no ganaste, pero algún día lo agradecerás.'],['un huevo frito','El desayuno del primero de enero ya está resuelto.'],['un fantasma','Se comió tu tarjeta. O eso dice.'],['una cuchara','Para que la derrota pase con pozole.'],['un hueso','El perro sí se sacó la rifa.']];
-const fresh=()=>({on:false,names:Array(N).fill(''),amount:'',order:[],inside:[],by:Array(N).fill(-1),turn:0,muted:false});
+const fresh=()=>({on:false,names:Array(N).fill(''),amount:'',order:[],inside:[],by:Array(N).fill(-1),turn:0,muted:false,round:2});
 let st=fresh(),pick=-1,hits=0,busy=false,arm=0,G=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const nm=i=>st.names[i].trim()||'Participante '+(i+1);
@@ -396,8 +396,8 @@ const finale=()=>{const w=winners();enter('end');$('ot').textContent='¡Tenemos 
 $('finish').onclick=()=>{if(!busy)finale()};$('close').onclick=async()=>{if(busy)return;busy=true;$('open').hidden=true;await G.unfinale();leave();busy=false};
 $('copy').onclick=async()=>{const t='Ganadores de la rifa de fin de año: '+winners().map(nm).join(', ')+(st.amount?` (tarjeta de Amazon de ${st.amount})`:' (tarjeta de Amazon)');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copiado'}catch{$('om').textContent=t}};
 $('mute').onclick=()=>{st.muted=!st.muted;save();draw()};
-$('reset').onclick=()=>{if(!arm){$('reset').textContent='¿Seguro? Se borra el resultado';arm=setTimeout(()=>{arm=0;$('reset').textContent='Empezar de nuevo'},3500);return}clearTimeout(arm);arm=0;$('reset').textContent='Empezar de nuevo';st={...fresh(),names:st.names,amount:st.amount,muted:st.muted};save();fill();draw();up()};
-const start=async d=>{let s=d?.names&&d;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.names?.length==N)st={...fresh(),...s};fill();draw();
+$('reset').onclick=()=>{if(!arm){$('reset').textContent='¿Seguro? Se borra el resultado';arm=setTimeout(()=>{arm=0;$('reset').textContent='Envolver todo de nuevo'},3500);return}clearTimeout(arm);arm=0;$('reset').textContent='Envolver todo de nuevo';st={...fresh(),names:st.names,amount:st.amount,muted:st.muted};save();fill();draw();up()};
+const start=async d=>{let s=d?.names&&d;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.names?.length==N)st=s.round==2?{...fresh(),...s}:{...fresh(),names:s.names,amount:s.amount||'',muted:!!s.muted};save();fill();draw();
 try{await Promise.race([Promise.all(['400 60px Abril Fatface','700 60px Schibsted Grotesk','500 30px Schibsted Grotesk','900 60px Schibsted Grotesk'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2000))])}catch{}
 try{G=world();$('fail').hidden=true;$('stage').classList.add('lit');draw()}catch(e){console.error(e);$('fail').className='bad';$('fail').textContent='Este navegador no pudo cargar la escena 3D. Prueba con Chrome o Safari actualizados.'}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data);
